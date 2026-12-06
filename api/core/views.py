@@ -16,6 +16,7 @@ from sales.models import Sale, SaleItem, SalePayment
 
 from .models import BakerySettings
 from .serializers import BakerySettingsSerializer, BakerySettingsUpdateSerializer
+from .utils import local_date_range
 
 
 class IsAdmin(IsAuthenticated):
@@ -102,9 +103,8 @@ def owner_dashboard(request):
     last_three_totals = []
     last_three_production_costs = []
     for d in last_three_days:
-        d_start = timezone.make_aware(datetime.combine(d, datetime.min.time()))
-        d_end = timezone.make_aware(datetime.combine(d, datetime.max.time()))
-        t = Sale.objects.filter(created_at__range=(d_start, d_end)).aggregate(
+        day_range = local_date_range(d)
+        t = Sale.objects.filter(created_at__range=day_range).aggregate(
             total=Sum("total_amount")
         )["total"] or Decimal("0")
         last_three_totals.append(_to_float(t))
@@ -113,7 +113,9 @@ def owner_dashboard(request):
         #   actual_amount * ingredient.average_cost_per_unit
         # )
         day_usages = (
-            IngredientUsage.objects.filter(production_run__date_produced__date=d)
+            IngredientUsage.objects.filter(
+                production_run__date_produced__range=day_range
+            )
             .select_related("ingredient")
             .only("actual_amount", "ingredient__average_cost_per_unit")
         )

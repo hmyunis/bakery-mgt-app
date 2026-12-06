@@ -2,6 +2,7 @@ import { tr } from "../../locales";
 import { type ColumnDef } from "@tanstack/react-table";
 import type { Sale } from "../../types/sales";
 import { Button, Chip } from "@heroui/react";
+import { formatMoney } from "../../lib/utils";
 
 // Helper function to format date
 const formatDateTime = (dateString?: string) => {
@@ -65,7 +66,7 @@ export const getSalesHistoryColumns = (options?: {
         header: tr("Total Amount"),
         cell: ({ row }) => (
             <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                {row.original.total_amount.toFixed(2)} {tr("Birr")}
+                {formatMoney(row.original.total_amount)} {tr("Birr")}
             </span>
         ),
     },
@@ -100,7 +101,7 @@ export const getSalesHistoryColumns = (options?: {
                 <div className="flex flex-wrap gap-1">
                     {sale.payments.map((payment, index) => (
                         <Chip key={index} variant="flat" size="sm">
-                            {payment.method__name}: {payment.amount.toFixed(2)} {tr("Birr")}
+                            {payment.method__name}: {formatMoney(payment.amount)} {tr("Birr")}
                         </Chip>
                     ))}
                 </div>

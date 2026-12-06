@@ -18,6 +18,7 @@ import { CreditCard, PackageSearch, ReceiptText, Wallet } from "lucide-react";
 import { useCashierStatement } from "../../hooks/useSales";
 import type { CashierStatementProductTotal, Sale } from "../../types/sales";
 import { DataTable } from "../ui/DataTable";
+import { formatMoney as formatMoneyNum } from "../../lib/utils";
 
 interface CashierStatementModalProps {
     isOpen: boolean;
@@ -25,7 +26,7 @@ interface CashierStatementModalProps {
     cashierId: number | null;
 }
 
-const formatMoney = (amount: number) => `${amount.toFixed(2)} ${tr("Birr")}`;
+const formatMoney = (amount: number) => `${formatMoneyNum(amount)} ${tr("Birr")}`;
 
 const formatDateTime = (value: string) => {
     if (!value) return "-";

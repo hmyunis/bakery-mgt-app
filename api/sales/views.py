@@ -14,6 +14,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from core.models import BakerySettings
+from core.utils import local_date_range
 from production.models import Product, ProductionRun
 
 from .models import (
@@ -961,14 +962,14 @@ class DailyClosingViewSet(viewsets.ModelViewSet):
     permission_classes = [IsCashierOrAdmin]
 
     def create(self, request, *args, **kwargs):
-        today = timezone.now().date()
+        today = timezone.localdate()
 
         if DailyClosing.objects.filter(date=today).exists():
             return Response(
                 {"message": "Day already closed."}, status=status.HTTP_400_BAD_REQUEST
             )
 
-        todays_sales = Sale.objects.filter(created_at__date=today)
+        todays_sales = Sale.objects.filter(created_at__range=local_date_range(today))
         total_expected = (
             SalePayment.objects.filter(
                 sale__in=todays_sales,

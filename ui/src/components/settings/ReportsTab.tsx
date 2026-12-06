@@ -3,6 +3,8 @@ import { useState } from "react";
 import { DatePicker, Button, Card, CardBody, Spinner } from "@heroui/react";
 import { getLocalTimeZone, today, type DateValue } from "@internationalized/date";
 import { useDashboardStats, useExportReport } from "../../hooks/useReports";
+import { formatMoney } from "../../lib/utils";
+import { CHART_BAR_CURSOR, ChartTooltip } from "../ui/ChartTooltip";
 import {
     Download,
     DollarSign,
@@ -37,7 +39,7 @@ export function ReportsTab() {
     const [endDate, setEndDate] = useState<DateValue>(today(getLocalTimeZone()));
 
     const dateStr = selectedDate.toString();
-    const { data: stats, isLoading } = useDashboardStats(dateStr);
+    const { data: stats, isLoading, isError } = useDashboardStats(dateStr);
     const { mutate: exportReport, isPending: isExporting } = useExportReport();
 
     const handleExport = () => {
@@ -51,6 +53,14 @@ export function ReportsTab() {
         return (
             <div className="flex justify-center py-12">
                 <Spinner size="lg" />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <div className="py-12 text-center text-danger">
+                {tr("Failed to load report statistics. Please try again.")}
             </div>
         );
     }
@@ -91,9 +101,9 @@ export function ReportsTab() {
                                 {tr("Total Revenue")}
                             </span>
                             <span className="text-2xl font-bold">
-                                {hourlySales
-                                    .reduce((acc: number, curr) => acc + curr.total, 0)
-                                    .toFixed(2)}{" "}
+                                {formatMoney(
+                                    hourlySales.reduce((acc: number, curr) => acc + curr.total, 0)
+                                )}{" "}
                                 {tr("Birr")}
                             </span>
                         </div>
@@ -186,11 +196,11 @@ export function ReportsTab() {
                                 <XAxis dataKey="hour" fontSize={12} />
                                 <YAxis fontSize={12} />
                                 <Tooltip
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    content={
+                                        <ChartTooltip
+                                            valueFormatter={(v) => `${formatMoney(v)} ${tr("Birr")}`}
+                                        />
+                                    }
                                 />
                                 <Area
                                     type="monotone"
@@ -214,12 +224,8 @@ export function ReportsTab() {
                                 <XAxis type="number" fontSize={12} />
                                 <YAxis dataKey="name" type="category" width={100} fontSize={12} />
                                 <Tooltip
-                                    cursor={{ fill: "transparent" }}
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    cursor={CHART_BAR_CURSOR}
+                                    content={<ChartTooltip />}
                                 />
                                 <Bar
                                     dataKey="quantity"
@@ -255,11 +261,11 @@ export function ReportsTab() {
                                     ))}
                                 </Pie>
                                 <Tooltip
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    content={
+                                        <ChartTooltip
+                                            valueFormatter={(v) => `${formatMoney(v)} ${tr("Birr")}`}
+                                        />
+                                    }
                                 />
                                 <Legend verticalAlign="bottom" height={36} />
                             </PieChart>
@@ -277,12 +283,8 @@ export function ReportsTab() {
                                 <XAxis dataKey="name" fontSize={12} />
                                 <YAxis fontSize={12} />
                                 <Tooltip
-                                    cursor={{ fill: "transparent" }}
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    cursor={CHART_BAR_CURSOR}
+                                    content={<ChartTooltip />}
                                 />
                                 <Legend />
                                 <Bar
@@ -312,12 +314,8 @@ export function ReportsTab() {
                                 <XAxis dataKey="name" fontSize={12} />
                                 <YAxis fontSize={12} />
                                 <Tooltip
-                                    cursor={{ fill: "transparent" }}
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    cursor={CHART_BAR_CURSOR}
+                                    content={<ChartTooltip />}
                                 />
                                 <Bar
                                     dataKey="wastage"
@@ -340,12 +338,12 @@ export function ReportsTab() {
                                 <XAxis dataKey="name" fontSize={12} />
                                 <YAxis fontSize={12} />
                                 <Tooltip
-                                    cursor={{ fill: "transparent" }}
-                                    contentStyle={{
-                                        borderRadius: "8px",
-                                        border: "none",
-                                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                                    }}
+                                    cursor={CHART_BAR_CURSOR}
+                                    content={
+                                        <ChartTooltip
+                                            valueFormatter={(v) => `${formatMoney(v)} ${tr("Birr")}`}
+                                        />
+                                    }
                                 />
                                 <Bar
                                     dataKey="sales"

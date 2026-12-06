@@ -1,6 +1,7 @@
 import { tr } from "../../locales";
 import { type ColumnDef } from "@tanstack/react-table";
 import type { Ingredient } from "../../types/inventory";
+import { formatMoney } from "../../lib/utils";
 import { Button, Chip, Tooltip } from "@heroui/react";
 import { Edit, Trash2, AlertTriangle, ShoppingCart, RotateCcw, ArrowRight } from "lucide-react";
 
@@ -98,7 +99,7 @@ export const getIngredientColumns = ({
         header: tr("Avg Cost/Unit"),
         cell: ({ row }) => (
             <span className="text-zinc-900 dark:text-zinc-100">
-                {row.original.average_cost_per_unit.toFixed(2)} {tr("Birr")}
+                {formatMoney(row.original.average_cost_per_unit)} {tr("Birr")}
             </span>
         ),
     },

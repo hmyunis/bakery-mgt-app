@@ -1,5 +1,6 @@
 import { tr } from "../../locales";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from "@heroui/react";
+import { formatMoney } from "../../lib/utils";
 
 interface DeleteTransactionModalProps {
     isOpen: boolean;
@@ -28,7 +29,7 @@ export function DeleteTransactionModal({
                     </p>
                     {transaction ? (
                         <p className="text-sm text-slate-500">
-                            {tr("Amount:")} {transaction.amount.toLocaleString()} {tr("Birr")}
+                            {tr("Amount:")} {formatMoney(transaction.amount)} {tr("Birr")}
                         </p>
                     ) : null}
                 </ModalBody>

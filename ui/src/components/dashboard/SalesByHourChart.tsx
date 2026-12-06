@@ -1,12 +1,12 @@
 import { tr } from "../../locales";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { cn } from "../../lib/utils";
-
-function formatMoney(n: number) {
-    return new Intl.NumberFormat(undefined, {
-        maximumFractionDigits: 0,
-    }).format(n);
-}
+import { cn, formatMoney } from "../../lib/utils";
+import {
+    CHART_BAR_CURSOR,
+    CHART_TOOLTIP_BOX_CLASS,
+    CHART_TOOLTIP_TEXT_CLASS,
+    CHART_TOOLTIP_TITLE_CLASS,
+} from "../ui/ChartTooltip";
 
 function formatHour(hour: number): string {
     return `${hour}:00`;
@@ -49,16 +49,13 @@ export function SalesByHourChart({ data, className }: SalesByHourChartProps) {
         if (active && payload && payload.length) {
             const item = payload[0].payload;
             return (
-                <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-lg">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                        {item.hour}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                <div className={CHART_TOOLTIP_BOX_CLASS}>
+                    <p className={CHART_TOOLTIP_TITLE_CLASS}>{item.hour}</p>
+                    <p className={CHART_TOOLTIP_TEXT_CLASS}>
                         {tr("Revenue:")} {formatMoney(item.revenue)} {tr("Birr")}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
-                        {tr("Sales:")}
-                        {item.count}
+                    <p className={CHART_TOOLTIP_TEXT_CLASS}>
+                        {tr("Sales:")} {item.count}
                     </p>
                 </div>
             );
@@ -89,10 +86,15 @@ export function SalesByHourChart({ data, className }: SalesByHourChartProps) {
                         <YAxis
                             tick={{ fontSize: 12, fill: "currentColor" }}
                             className="text-slate-500 dark:text-slate-400"
-                            tickFormatter={(value) => formatMoney(value)}
+                            tickFormatter={(value) =>
+                                formatMoney(value, {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0,
+                                })
+                            }
                             width={60}
                         />
-                        <Tooltip content={renderCustomTooltip} />
+                        <Tooltip cursor={CHART_BAR_CURSOR} content={renderCustomTooltip} />
                         <Bar
                             dataKey="revenue"
                             fill="#6366f1"

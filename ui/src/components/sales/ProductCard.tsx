@@ -3,6 +3,7 @@ import { Card, Button } from "@heroui/react";
 import { Plus, Minus } from "lucide-react";
 import type { Product } from "../../types/production";
 import { getImageBaseUrl } from "../../lib/apiClient";
+import { formatMoney } from "../../lib/utils";
 
 interface ProductCardProps {
     product: Product;
@@ -68,7 +69,7 @@ export function ProductCard({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-bold text-primary whitespace-nowrap">
-                        {product.selling_price.toFixed(2)} {tr("Birr")}
+                        {formatMoney(product.selling_price)} {tr("Birr")}
                     </span>
                     <div className="flex items-center gap-2 flex-shrink-0">
                         <Button

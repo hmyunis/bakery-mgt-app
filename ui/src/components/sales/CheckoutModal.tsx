@@ -17,6 +17,7 @@ import type { PaymentMethod } from "../../types/payment";
 import { usePaymentMethods } from "../../hooks/usePayment";
 import { useCreateSale } from "../../hooks/useSales";
 import type { ApiError } from "../../types/api";
+import { formatMoney } from "../../lib/utils";
 import { toast } from "sonner";
 
 interface CartItem {
@@ -227,7 +228,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onSuccess }: Checkou
                                     {tr("Total:")}
                                 </span>
                                 <span className="text-xl font-bold text-primary">
-                                    {totalAmount.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(totalAmount)} {tr("Birr")}
                                 </span>
                             </div>
                         </div>
@@ -358,7 +359,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onSuccess }: Checkou
                                     {tr("Paid Amount:")}
                                 </span>
                                 <span className="text-zinc-900 dark:text-zinc-100 font-medium">
-                                    {paidAmount.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(paidAmount)} {tr("Birr")}
                                 </span>
                             </div>
                             <div className="flex justify-between text-sm">
@@ -372,12 +373,12 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onSuccess }: Checkou
                                             : "text-success-600 dark:text-success-400"
                                     }`}
                                 >
-                                    {remainingAmount.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(remainingAmount)} {tr("Birr")}
                                 </span>
                             </div>
                             {remainingAmount < 0 && (
                                 <Alert color="warning" variant="flat" className="mt-2">
-                                    {tr("Change:")} {Math.abs(remainingAmount).toFixed(2)}{" "}
+                                    {tr("Change:")} {formatMoney(Math.abs(remainingAmount))}{" "}
                                     {tr("Birr")}
                                 </Alert>
                             )}

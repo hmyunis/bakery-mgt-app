@@ -1,6 +1,8 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
 
+from core.utils import filter_datetime_range
+
 from .models import AuditLog
 from .serializers import AuditLogSerializer
 
@@ -44,7 +46,9 @@ class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        start_date = self.request.query_params.get("start_date")
-        if start_date:
-            queryset = queryset.filter(timestamp__gte=start_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "timestamp",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )

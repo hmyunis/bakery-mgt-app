@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from audit.models import AuditLog
+from core.utils import local_date_range
 from inventory.models import Ingredient, KitchenTransfer, Purchase, StockAdjustment
 from notifications.models import NotificationLog
 from production.models import Product, ProductionRun, Recipe
@@ -566,7 +567,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
 
             usages = IngredientUsage.objects.filter(
                 production_run__chef=employee.user,
-                production_run__date_produced__date__range=(
+                production_run__date_produced__range=local_date_range(
                     record.period_start,
                     record.period_end,
                 ),
@@ -598,7 +599,9 @@ class EmployeeViewSet(viewsets.ModelViewSet):
 
         usages = IngredientUsage.objects.filter(
             production_run__chef=employee.user,
-            production_run__date_produced__date__range=(period_start, period_end),
+            production_run__date_produced__range=local_date_range(
+                period_start, period_end
+            ),
             wastage__gt=0,
         ).select_related("ingredient")
 

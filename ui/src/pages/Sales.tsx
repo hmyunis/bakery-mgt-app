@@ -14,6 +14,7 @@ import { ShiftHandoverTab } from "../components/sales_admin/ShiftHandoverTab";
 import { DataTable } from "../components/ui/DataTable";
 import { DataTablePagination } from "../components/ui/DataTablePagination";
 import { getSalesHistoryColumns } from "../components/sales/SalesHistoryColumns";
+import { formatMoney } from "../lib/utils";
 import {
     useActiveShiftSession,
     useDeleteSale,
@@ -175,21 +176,21 @@ export function SalesPage() {
                         <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
                             <p className="text-xs text-slate-500">{tr("Cash In Hand Now")}</p>
                             <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                                {(liveShiftReconciliation?.money.cashCollected ?? 0).toFixed(2)}{" "}
+                                {formatMoney(liveShiftReconciliation?.money.cashCollected ?? 0)}{" "}
                                 {tr("Birr")}
                             </p>
                         </div>
                         <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
                             <p className="text-xs text-slate-500">{tr("Total Collected")}</p>
                             <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                                {(liveShiftReconciliation?.money.collectedTotal ?? 0).toFixed(2)}{" "}
+                                {formatMoney(liveShiftReconciliation?.money.collectedTotal ?? 0)}{" "}
                                 {tr("Birr")}
                             </p>
                         </div>
                         <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
                             <p className="text-xs text-slate-500">{tr("Digital Collected")}</p>
                             <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                                {(liveShiftReconciliation?.money.digitalCollected ?? 0).toFixed(2)}{" "}
+                                {formatMoney(liveShiftReconciliation?.money.digitalCollected ?? 0)}{" "}
                                 {tr("Birr")}
                             </p>
                         </div>

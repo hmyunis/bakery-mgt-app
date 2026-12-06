@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { tr } from "../../locales";
 import { useCbeTransactionLookup } from "../../hooks/useSales";
+import { formatMoney as formatMoneyNum } from "../../lib/utils";
 import type { CbeTransactionDetail } from "../../types/sales";
 
 const CBE_RECEIPT_HOST = "mbreciept.cbe.com.et";
@@ -48,7 +49,7 @@ const formatMoney = (amount?: string, currency?: string, formatted?: string) => 
     if (formatted) return formatted;
     if (!amount) return tr("Unknown");
     const curr = currency === "ETB" ? tr("Birr") : currency || tr("Birr");
-    return `${amount} ${curr}`;
+    return `${formatMoneyNum(amount)} ${curr}`;
 };
 
 const getTransactionDate = (detail: CbeTransactionDetail | null) => {

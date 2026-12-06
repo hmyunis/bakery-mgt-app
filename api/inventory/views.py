@@ -5,6 +5,7 @@ from rest_framework import filters, mixins, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from core.utils import filter_datetime_range
 from treasury.models import Expense
 from treasury.serializers import ExpenseSerializer
 
@@ -81,10 +82,12 @@ class PurchaseViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        start_date = self.request.query_params.get("start_date")
-        if start_date:
-            queryset = queryset.filter(purchase_date__gte=start_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "purchase_date",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(purchaser=self.request.user)
@@ -117,10 +120,12 @@ class StockAdjustmentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        start_date = self.request.query_params.get("start_date")
-        if start_date:
-            queryset = queryset.filter(timestamp__gte=start_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "timestamp",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(actor=self.request.user)

@@ -1,6 +1,7 @@
 import { tr } from "../../locales";
 import { type ColumnDef } from "@tanstack/react-table";
 import type { Purchase } from "../../types/inventory";
+import { formatMoney } from "../../lib/utils";
 import { Button, Chip, Tooltip } from "@heroui/react";
 import { Edit, Trash2, AlertTriangle } from "lucide-react";
 
@@ -47,7 +48,7 @@ export const getPurchaseColumns = ({
         header: tr("Total Cost"),
         cell: ({ row }) => (
             <span className="text-zinc-900 dark:text-zinc-100">
-                {row.original.total_cost.toFixed(2)} {tr("Birr")}
+                {formatMoney(row.original.total_cost)} {tr("Birr")}
             </span>
         ),
     },
@@ -70,7 +71,7 @@ export const getPurchaseColumns = ({
                                 : "text-zinc-900 dark:text-zinc-100"
                         }
                     >
-                        {purchase.unit_cost.toFixed(2)} {tr("Birr")}
+                        {formatMoney(purchase.unit_cost)} {tr("Birr")}
                     </span>
                     {purchase.is_price_anomaly && (
                         <Chip color="warning" variant="flat" size="sm">

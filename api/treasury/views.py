@@ -3,6 +3,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
 from rest_framework.exceptions import ValidationError
 
+from core.utils import filter_datetime_range
+
 from .models import BankAccount, BankTransaction, Expense
 from .serializers import (
     BankAccountSerializer,
@@ -55,13 +57,12 @@ class BankTransactionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset().order_by("-created_at")
-        start_date = self.request.query_params.get("start_date")
-        end_date = self.request.query_params.get("end_date")
-        if start_date:
-            queryset = queryset.filter(created_at__gte=start_date)
-        if end_date:
-            queryset = queryset.filter(created_at__lte=end_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "created_at",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(recorded_by=self.request.user)
@@ -105,13 +106,12 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset().order_by("-created_at")
-        start_date = self.request.query_params.get("start_date")
-        end_date = self.request.query_params.get("end_date")
-        if start_date:
-            queryset = queryset.filter(created_at__gte=start_date)
-        if end_date:
-            queryset = queryset.filter(created_at__lte=end_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "created_at",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(recorded_by=self.request.user)

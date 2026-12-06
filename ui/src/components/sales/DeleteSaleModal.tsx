@@ -1,6 +1,7 @@
 import { tr } from "../../locales";
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Button } from "@heroui/react";
 import type { Sale } from "../../types/sales";
+import { formatMoney } from "../../lib/utils";
 import { AlertTriangle } from "lucide-react";
 
 interface DeleteSaleModalProps {
@@ -44,7 +45,7 @@ export function DeleteSaleModal({
                                     {tr("Total")}
                                 </span>
                                 <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                                    {sale.total_amount.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(sale.total_amount)} {tr("Birr")}
                                 </span>
                             </div>
                             <div className="flex justify-between">

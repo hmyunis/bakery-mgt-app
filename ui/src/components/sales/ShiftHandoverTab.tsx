@@ -15,6 +15,7 @@ import { useAppSelector } from "../../store";
 import type { Product } from "../../types/production";
 import type { ShiftSessionReconciliationProduct } from "../../types/sales";
 import { DataTable } from "../ui/DataTable";
+import { formatMoney } from "../../lib/utils";
 
 const toWholeNumber = (value: string | undefined, fallback = 0) => {
     const parsed = Number.parseInt(value || "", 10);
@@ -499,20 +500,20 @@ export function ShiftHandoverTab() {
                                             : "!text-slate-900 dark:!text-slate-100"
                                     }`}
                                 >
-                                    {reconciliationData.money.collectedTotal.toFixed(2)}{" "}
+                                    {formatMoney(reconciliationData.money.collectedTotal)}{" "}
                                     {tr("Birr")}
                                 </p>
                             </div>
                             <div className="rounded-md border border-slate-200 p-3 dark:border-slate-800">
                                 <p className="text-xs text-slate-500">{tr("Unpaid Value")}</p>
                                 <p className="text-lg font-semibold !text-slate-900 dark:!text-slate-100">
-                                    {reconciliationData.money.unpaidValue.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(reconciliationData.money.unpaidValue)} {tr("Birr")}
                                 </p>
                             </div>
                             <div className="rounded-md border border-slate-200 p-3 dark:border-slate-800">
                                 <p className="text-xs text-slate-500">{tr("Variance Value")}</p>
                                 <p className="text-lg font-semibold !text-slate-900 dark:!text-slate-100">
-                                    {reconciliationData.totals.varianceTotalValue.toFixed(2)}{" "}
+                                    {formatMoney(reconciliationData.totals.varianceTotalValue)}{" "}
                                     {tr("Birr")}
                                 </p>
                             </div>

@@ -23,6 +23,7 @@ import {
     useUpdateShiftSessionReconciliation,
 } from "../../hooks/useSales";
 import { useUsers } from "../../hooks/useUsers";
+import { formatMoney } from "../../lib/utils";
 import { useProducts } from "../../hooks/useProduction";
 import { useAppSelector } from "../../store";
 import type { Product } from "../../types/production";
@@ -956,7 +957,7 @@ export function ShiftHandoverTab() {
                                             : "!text-slate-900 dark:!text-slate-100"
                                     }`}
                                 >
-                                    {reconciliationData.money.collectedTotal.toFixed(2)}{" "}
+                                    {formatMoney(reconciliationData.money.collectedTotal)}{" "}
                                     {tr("Birr")}
                                 </p>
                             </div>
@@ -966,7 +967,7 @@ export function ShiftHandoverTab() {
                                     {tr("Unpaid Value")}
                                 </p>
                                 <p className="text-lg font-semibold !text-slate-900 dark:!text-slate-100">
-                                    {reconciliationData.money.unpaidValue.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(reconciliationData.money.unpaidValue)} {tr("Birr")}
                                 </p>
                             </div>
                             <div className="rounded-md border border-slate-200 p-3 dark:border-slate-800">
@@ -975,7 +976,7 @@ export function ShiftHandoverTab() {
                                     {tr("Variance Value")}
                                 </p>
                                 <p className="text-lg font-semibold !text-slate-900 dark:!text-slate-100">
-                                    {reconciliationData.totals.varianceTotalValue.toFixed(2)}{" "}
+                                    {formatMoney(reconciliationData.totals.varianceTotalValue)}{" "}
                                     {tr("Birr")}
                                 </p>
                             </div>
@@ -993,7 +994,7 @@ export function ShiftHandoverTab() {
                                             : "!text-slate-900 dark:!text-slate-100"
                                     }`}
                                 >
-                                    {reconciliationData.money.cashDeclared.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(reconciliationData.money.cashDeclared)} {tr("Birr")}
                                 </p>
                             </div>
                             <div className="rounded-md border border-slate-200 px-3 py-2 dark:border-slate-800">
@@ -1008,7 +1009,7 @@ export function ShiftHandoverTab() {
                                             : "!text-slate-900 dark:!text-slate-100"
                                     }`}
                                 >
-                                    {reconciliationData.money.digitalDeclared.toFixed(2)}{" "}
+                                    {formatMoney(reconciliationData.money.digitalDeclared)}{" "}
                                     {tr("Birr")}
                                 </p>
                             </div>

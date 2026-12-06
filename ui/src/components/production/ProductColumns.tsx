@@ -1,6 +1,7 @@
 import { tr } from "../../locales";
 import { type ColumnDef } from "@tanstack/react-table";
 import type { Product } from "../../types/production";
+import { formatMoney } from "../../lib/utils";
 import { Button, Chip, Avatar, Tooltip } from "@heroui/react";
 import { Edit, Trash2, Gauge, ChefHat } from "lucide-react";
 
@@ -68,7 +69,7 @@ export const getProductColumns = ({
         header: tr("Selling Price"),
         cell: ({ row }) => (
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                {parseFloat(row.original.selling_price.toString()).toFixed(2)} {tr("Birr")}
+                {formatMoney(row.original.selling_price)} {tr("Birr")}
             </span>
         ),
     },

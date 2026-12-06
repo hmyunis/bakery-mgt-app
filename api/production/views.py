@@ -5,6 +5,8 @@ from rest_framework import filters, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from core.utils import filter_datetime_range
+
 from .models import Product, ProductionRun, Recipe
 from .serializers import ProductionRunSerializer, ProductSerializer, RecipeSerializer
 
@@ -85,10 +87,12 @@ class ProductionRunViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        start_date = self.request.query_params.get("start_date")
-        if start_date:
-            queryset = queryset.filter(date_produced__gte=start_date)
-        return queryset
+        return filter_datetime_range(
+            queryset,
+            "date_produced",
+            self.request.query_params.get("start_date"),
+            self.request.query_params.get("end_date"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(chef=self.request.user)

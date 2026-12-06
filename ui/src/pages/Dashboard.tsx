@@ -18,11 +18,8 @@ import { TopProductsChart } from "../components/dashboard/TopProductsChart";
 import { useAppSelector } from "../store";
 import { hasPagePermission } from "../constants/roles";
 import { DataTable } from "../components/ui/DataTable";
+import { formatMoney } from "../lib/utils";
 import type { OwnerDashboardResponse } from "../types/dashboard";
-
-function formatMoney(n: number) {
-    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(n);
-}
 
 function formatDateTime(iso: string) {
     try {

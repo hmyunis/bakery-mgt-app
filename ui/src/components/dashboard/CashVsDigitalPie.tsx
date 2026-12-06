@@ -1,12 +1,11 @@
 import { tr } from "../../locales";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { cn } from "../../lib/utils";
-
-function formatMoney(n: number) {
-    return new Intl.NumberFormat(undefined, {
-        maximumFractionDigits: 2,
-    }).format(n);
-}
+import { cn, formatMoney } from "../../lib/utils";
+import {
+    CHART_TOOLTIP_BOX_CLASS,
+    CHART_TOOLTIP_TEXT_CLASS,
+    CHART_TOOLTIP_TITLE_CLASS,
+} from "../ui/ChartTooltip";
 
 interface CashVsDigitalPieProps {
     cash: number;
@@ -73,11 +72,9 @@ export function CashVsDigitalPie({ cash, digital, className }: CashVsDigitalPieP
         if (active && payload && payload.length) {
             const item = payload[0];
             return (
-                <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-lg">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                        {item.name}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                <div className={CHART_TOOLTIP_BOX_CLASS}>
+                    <p className={CHART_TOOLTIP_TITLE_CLASS}>{item.name}</p>
+                    <p className={CHART_TOOLTIP_TEXT_CLASS}>
                         {formatMoney(item.value)} {tr("Birr")}
                     </p>
                 </div>

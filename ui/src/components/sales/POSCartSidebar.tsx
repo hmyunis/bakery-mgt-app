@@ -1,7 +1,7 @@
 import { tr } from "../../locales";
 import { Button, Input, Alert, Divider, Switch } from "@heroui/react";
 import { ChevronRight, ShoppingCart, Plus, Minus, X, Trash2 } from "lucide-react";
-import { cn } from "../../lib/utils";
+import { cn, formatMoney } from "../../lib/utils";
 import type { Product } from "../../types/production";
 import { getImageBaseUrl } from "../../lib/apiClient";
 import { useEffect, useMemo, useState } from "react";
@@ -262,7 +262,7 @@ const SidebarContent = ({
                                                 </p>
                                             )}
                                             <p className="text-sm font-medium text-primary mt-2">
-                                                {item.product.selling_price.toFixed(2)} {tr("Birr")}
+                                                {formatMoney(item.product.selling_price)} {tr("Birr")}
                                             </p>
                                         </div>
                                         <Button
@@ -324,9 +324,9 @@ const SidebarContent = ({
                                         </div>
                                         <div className="text-right">
                                             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                                {(
+                                                {formatMoney(
                                                     item.product.selling_price * item.quantity
-                                                ).toFixed(2)}{" "}
+                                                )}{" "}
                                                 {tr("Birr")}
                                             </p>
                                         </div>
@@ -469,7 +469,7 @@ const SidebarContent = ({
                                         {tr("Paid Amount:")}
                                     </span>
                                     <span className="text-zinc-900 dark:text-zinc-100 font-medium">
-                                        {paidAmount.toFixed(2)} {tr("Birr")}
+                                        {formatMoney(paidAmount)} {tr("Birr")}
                                     </span>
                                 </div>
                                 <div className="flex justify-between text-sm">
@@ -483,12 +483,12 @@ const SidebarContent = ({
                                                 : "text-success-600 dark:text-success-400"
                                         }`}
                                     >
-                                        {remainingAmount.toFixed(2)} {tr("Birr")}
+                                        {formatMoney(remainingAmount)} {tr("Birr")}
                                     </span>
                                 </div>
                                 {remainingAmount < 0 && (
                                     <Alert color="warning" variant="flat">
-                                        {tr("Change:")} {Math.abs(remainingAmount).toFixed(2)}{" "}
+                                        {tr("Change:")} {formatMoney(Math.abs(remainingAmount))}{" "}
                                         {tr("Birr")}
                                     </Alert>
                                 )}
@@ -500,7 +500,7 @@ const SidebarContent = ({
                                         {tr("Total")}
                                     </span>
                                     <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                                        {total.toFixed(2)} {tr("Birr")}
+                                        {formatMoney(total)} {tr("Birr")}
                                     </span>
                                 </div>
                                 <Button

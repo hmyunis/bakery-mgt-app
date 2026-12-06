@@ -11,6 +11,7 @@ import {
 } from "@heroui/react";
 import { Receipt, Calendar, User, CreditCard, Package, Pencil, Trash2 } from "lucide-react";
 import type { Sale } from "../../types/sales";
+import { formatMoney } from "../../lib/utils";
 
 interface SaleDetailModalProps {
     isOpen: boolean;
@@ -110,12 +111,12 @@ export function SaleDetailModal({
                                                 {item.product_name}
                                             </p>
                                             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                                                {item.unit_price.toFixed(2)} {tr("Birr")} ×{" "}
+                                                {formatMoney(item.unit_price)} {tr("Birr")} ×{" "}
                                                 {item.quantity}
                                             </p>
                                         </div>
                                         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                            {item.subtotal.toFixed(2)} {tr("Birr")}
+                                            {formatMoney(item.subtotal)} {tr("Birr")}
                                         </p>
                                     </div>
                                 ))}
@@ -143,7 +144,7 @@ export function SaleDetailModal({
                                             {payment.method__name}
                                         </Chip>
                                         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                            {payment.amount.toFixed(2)} {tr("Birr")}
+                                            {formatMoney(payment.amount)} {tr("Birr")}
                                         </p>
                                     </div>
                                 ))}
@@ -157,7 +158,7 @@ export function SaleDetailModal({
                                     {tr("Total Amount:")}
                                 </span>
                                 <span className="text-2xl font-bold text-primary">
-                                    {sale.total_amount.toFixed(2)} {tr("Birr")}
+                                    {formatMoney(sale.total_amount)} {tr("Birr")}
                                 </span>
                             </div>
                         </div>

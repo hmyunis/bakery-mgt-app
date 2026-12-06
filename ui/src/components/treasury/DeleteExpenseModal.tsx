@@ -1,6 +1,7 @@
 import { tr } from "../../locales";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from "@heroui/react";
 import type { Expense } from "../../types/treasury";
+import { formatMoney } from "../../lib/utils";
 
 interface DeleteExpenseModalProps {
     isOpen: boolean;
@@ -27,7 +28,7 @@ export function DeleteExpenseModal({
                     </p>
                     {expense ? (
                         <p className="text-sm text-slate-500">
-                            {expense.title} • {expense.amount.toLocaleString()} {tr("Birr")}
+                            {expense.title} • {formatMoney(expense.amount)} {tr("Birr")}
                         </p>
                     ) : null}
                 </ModalBody>

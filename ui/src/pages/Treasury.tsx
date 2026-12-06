@@ -36,9 +36,10 @@ import {
     useUpdateExpense,
 } from "../hooks/useTreasury";
 import { useBakerySettings, useUpdateBakerySettings } from "../hooks/useBakery";
+import { formatMoney } from "../lib/utils";
 
 const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${tr("Birr")}`;
+    return `${formatMoney(amount)} ${tr("Birr")}`;
 };
 
 export function TreasuryPage() {

@@ -9,13 +9,13 @@ import {
     ResponsiveContainer,
     Cell,
 } from "recharts";
-import { cn } from "../../lib/utils";
-
-function formatMoney(n: number) {
-    return new Intl.NumberFormat(undefined, {
-        maximumFractionDigits: 2,
-    }).format(n);
-}
+import { cn, formatMoney } from "../../lib/utils";
+import {
+    CHART_BAR_CURSOR,
+    CHART_TOOLTIP_BOX_CLASS,
+    CHART_TOOLTIP_TEXT_CLASS,
+    CHART_TOOLTIP_TITLE_CLASS,
+} from "../ui/ChartTooltip";
 
 interface TopProductsChartProps {
     data: Array<{ productName: string; quantity: number; revenue: number }>;
@@ -56,16 +56,13 @@ export function TopProductsChart({ data, className }: TopProductsChartProps) {
         if (active && payload && payload.length) {
             const item = payload[0].payload;
             return (
-                <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-lg">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                        {item.name}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                <div className={CHART_TOOLTIP_BOX_CLASS}>
+                    <p className={CHART_TOOLTIP_TITLE_CLASS}>{item.name}</p>
+                    <p className={CHART_TOOLTIP_TEXT_CLASS}>
                         {tr("Revenue:")} {formatMoney(item.revenue)} {tr("Birr")}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
-                        {tr("Quantity:")}
-                        {item.quantity} {tr("sold")}
+                    <p className={CHART_TOOLTIP_TEXT_CLASS}>
+                        {tr("Quantity:")} {item.quantity} {tr("sold")}
                     </p>
                 </div>
             );
@@ -94,7 +91,12 @@ export function TopProductsChart({ data, className }: TopProductsChartProps) {
                             type="number"
                             tick={{ fontSize: 12, fill: "currentColor" }}
                             className="text-slate-500 dark:text-slate-400"
-                            tickFormatter={(value) => formatMoney(value)}
+                            tickFormatter={(value) =>
+                                formatMoney(value, {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0,
+                                })
+                            }
                             width={60}
                         />
                         <YAxis
@@ -104,7 +106,7 @@ export function TopProductsChart({ data, className }: TopProductsChartProps) {
                             className="text-slate-500 dark:text-slate-400"
                             width={70}
                         />
-                        <Tooltip content={renderCustomTooltip} />
+                        <Tooltip cursor={CHART_BAR_CURSOR} content={renderCustomTooltip} />
                         <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
                             {chartData.map((_, index) => (
                                 <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />

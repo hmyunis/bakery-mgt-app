@@ -6,6 +6,7 @@ import { ArrowLeft, Download, Save } from "lucide-react";
 import { PageTitle } from "../components/ui/PageTitle";
 import { CalendarView } from "../components/payroll/CalendarView";
 import { apiClient, getImageBaseUrl } from "../lib/apiClient";
+import { formatMoney } from "../lib/utils";
 import {
     useEmployee,
     usePayrollDetail,
@@ -205,10 +206,7 @@ export function EmployeeDetailPage() {
                         ) : (
                             <p className="text-sm font-medium">
                                 {employee?.monthlyBaseSalary
-                                    ? `${employee.monthlyBaseSalary.toLocaleString(undefined, {
-                                          minimumFractionDigits: 2,
-                                          maximumFractionDigits: 2,
-                                      })} ${tr("Birr")}`
+                                    ? `${formatMoney(employee.monthlyBaseSalary)} ${tr("Birr")}`
                                     : "-"}
                             </p>
                         )}

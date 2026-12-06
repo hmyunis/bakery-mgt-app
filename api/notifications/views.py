@@ -33,7 +33,9 @@ class PushSubscriptionViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return PushSubscription.objects.filter(user=self.request.user)
+        return PushSubscription.objects.filter(user=self.request.user).order_by(
+            "-created_at", "-id"
+        )
 
     def get_serializer_class(self):
         if self.action == "create":

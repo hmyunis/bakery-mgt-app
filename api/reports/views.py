@@ -1,9 +1,9 @@
+from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 
 import openpyxl
 from django.db.models import Count, Q, Sum
-from django.db.models.functions import TruncHour
 from django.http import HttpResponse
 from django.utils import timezone
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -13,6 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.utils import local_date_range
 from inventory.models import Purchase
 from production.models import IngredientUsage, Product, ProductionRun
 
@@ -218,7 +219,7 @@ class DashboardStatsView(APIView):
     def get(self, request):
         date_str = request.query_params.get("date")
         if not date_str:
-            date_str = timezone.now().date().isoformat()
+            date_str = timezone.localdate().isoformat()
 
         try:
             target_date = datetime.strptime(date_str, "%Y-%m-%d").date()
@@ -228,38 +229,39 @@ class DashboardStatsView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # 1. Hourly Sales
-        hourly_sales = (
-            Sale.objects.filter(created_at__date=target_date)
-            .annotate(hour=TruncHour("created_at"))
-            .values("hour")
-            .annotate(total=Sum("total_amount"))
-            .order_by("hour")
-        )
+        day_range = local_date_range(target_date)
 
-        hourly_data = []
-        for item in hourly_sales:
-            hourly_data.append(
-                {"hour": item["hour"].strftime("%H:%M"), "total": float(item["total"])}
-            )
+        # 1. Hourly Sales (grouped in Python to avoid DB-level TZ conversion issues)
+        sales_for_day = Sale.objects.filter(created_at__range=day_range).only(
+            "created_at", "total_amount"
+        )
+        hourly_totals = defaultdict(Decimal)
+        for sale in sales_for_day:
+            local_hour = timezone.localtime(sale.created_at).hour
+            hourly_totals[local_hour] += sale.total_amount or Decimal("0")
+
+        hourly_data = [
+            {"hour": f"{hour:02d}:00", "total": float(hourly_totals[hour])}
+            for hour in sorted(hourly_totals)
+        ]
 
         # 2. Top 5 Selling Products
         top_products = (
-            SaleItem.objects.filter(sale__created_at__date=target_date)
+            SaleItem.objects.filter(sale__created_at__range=day_range)
             .values("product__name")
             .annotate(quantity=Sum("quantity"))
             .order_by("-quantity")[:5]
         )
 
         top_products_data = [
-            {"name": item["product__name"], "quantity": float(item["quantity"])}
+            {"name": item["product__name"], "quantity": float(item["quantity"] or 0)}
             for item in top_products
         ]
 
         # 3. Payment Method Distribution
         payment_methods = (
             SalePayment.objects.filter(
-                sale__created_at__date=target_date,
+                sale__created_at__range=day_range,
                 sale__payment_status=Sale.PAYMENT_STATUS_PAID,
             )
             .values("method__name")
@@ -268,14 +270,14 @@ class DashboardStatsView(APIView):
         )
 
         payment_data = [
-            {"name": item["method__name"], "value": float(item["total"])}
+            {"name": item["method__name"], "value": float(item["total"] or 0)}
             for item in payment_methods
         ]
 
         # 4. Production vs Sales
         top_produced = (
             ProductionRun.objects.filter(
-                date_produced__date=target_date, product__isnull=False
+                date_produced__range=day_range, product__isnull=False
             )
             .values("product__name")
             .annotate(produced=Sum("quantity_produced"))
@@ -285,10 +287,10 @@ class DashboardStatsView(APIView):
         prod_vs_sales_data = []
         for item in top_produced:
             product_name = item["product__name"]
-            produced_qty = float(item["produced"])
+            produced_qty = float(item["produced"] or 0)
             sold_qty = (
                 SaleItem.objects.filter(
-                    sale__created_at__date=target_date, product__name=product_name
+                    sale__created_at__range=day_range, product__name=product_name
                 ).aggregate(total=Sum("quantity"))["total"]
                 or 0
             )
@@ -304,7 +306,7 @@ class DashboardStatsView(APIView):
         # 5. Wastage
         wastage = (
             IngredientUsage.objects.filter(
-                production_run__date_produced__date=target_date
+                production_run__date_produced__range=day_range
             )
             .values("ingredient__name")
             .annotate(total_wastage=Sum("wastage"))
@@ -312,13 +314,16 @@ class DashboardStatsView(APIView):
         )
 
         wastage_data = [
-            {"name": item["ingredient__name"], "wastage": float(item["total_wastage"])}
+            {
+                "name": item["ingredient__name"],
+                "wastage": float(item["total_wastage"] or 0),
+            }
             for item in wastage
         ]
 
         # 6. Cashier
         cashier_perf = (
-            Sale.objects.filter(created_at__date=target_date)
+            Sale.objects.filter(created_at__range=day_range)
             .values("cashier__username", "cashier__full_name")
             .annotate(total_sales=Sum("total_amount"), count=Count("id"))
             .order_by("-total_sales")
@@ -327,7 +332,7 @@ class DashboardStatsView(APIView):
         cashier_data = [
             {
                 "name": item["cashier__full_name"] or item["cashier__username"],
-                "sales": float(item["total_sales"]),
+                "sales": float(item["total_sales"] or 0),
                 "count": item["count"],
             }
             for item in cashier_perf
@@ -381,6 +386,8 @@ class ExportReportView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        date_range = local_date_range(start_date, end_date)
+
         wb = openpyxl.Workbook()
         styler = ExcelStyler()
 
@@ -392,26 +399,24 @@ class ExportReportView(APIView):
         ws_overview.sheet_view.showGridLines = False
 
         total_money_in = (
-            Sale.objects.filter(
-                created_at__date__range=[start_date, end_date]
-            ).aggregate(Sum("total_amount"))["total_amount__sum"]
+            Sale.objects.filter(created_at__range=date_range).aggregate(
+                Sum("total_amount")
+            )["total_amount__sum"]
             or 0
         )
-        count_sales = Sale.objects.filter(
-            created_at__date__range=[start_date, end_date]
-        ).count()
+        count_sales = Sale.objects.filter(created_at__range=date_range).count()
         avg_spend = total_money_in / count_sales if count_sales > 0 else 0
 
         total_money_out = (
-            Purchase.objects.filter(
-                purchase_date__date__range=[start_date, end_date]
-            ).aggregate(Sum("total_cost"))["total_cost__sum"]
+            Purchase.objects.filter(purchase_date__range=date_range).aggregate(
+                Sum("total_cost")
+            )["total_cost__sum"]
             or 0
         )
 
         total_other_expenses_paid = (
             Expense.objects.filter(
-                created_at__date__range=[start_date, end_date],
+                created_at__range=date_range,
                 status=Expense.STATUS_PAID,
                 purchase__isnull=True,
             ).aggregate(Sum("amount"))["amount__sum"]
@@ -419,9 +424,9 @@ class ExportReportView(APIView):
         )
 
         total_payroll_paid = (
-            PayrollRecord.objects.filter(
-                paid_at__date__range=[start_date, end_date]
-            ).aggregate(Sum("amount_paid"))["amount_paid__sum"]
+            PayrollRecord.objects.filter(paid_at__range=date_range).aggregate(
+                Sum("amount_paid")
+            )["amount_paid__sum"]
             or 0
         )
 
@@ -512,7 +517,7 @@ class ExportReportView(APIView):
         )
 
         sales_qs = (
-            Sale.objects.filter(created_at__date__range=[start_date, end_date])
+            Sale.objects.filter(created_at__range=date_range)
             .select_related("cashier")
             .prefetch_related("items__product", "payments__method")
             .order_by("-created_at")
@@ -578,13 +583,13 @@ class ExportReportView(APIView):
 
         for p in products:
             sold_agg = SaleItem.objects.filter(
-                sale__created_at__date__range=[start_date, end_date],
+                sale__created_at__range=date_range,
                 sale__payment_status=Sale.PAYMENT_STATUS_PAID,
                 product=p,
             ).aggregate(q=Sum("quantity"), r=Sum("subtotal"))
 
             prod_agg = ProductionRun.objects.filter(
-                date_produced__date__range=[start_date, end_date], product=p
+                date_produced__range=date_range, product=p
             ).aggregate(q=Sum("quantity_produced"))
 
             qty_sold = sold_agg["q"] or 0
@@ -637,7 +642,7 @@ class ExportReportView(APIView):
         # 2. Fetch Data
         usages = (
             IngredientUsage.objects.filter(
-                production_run__date_produced__date__range=[start_date, end_date]
+                production_run__date_produced__range=date_range
             )
             .select_related("production_run", "ingredient")
             .order_by("-production_run__date_produced")
@@ -837,7 +842,7 @@ class ExportReportView(APIView):
         )
 
         c_stats = (
-            Sale.objects.filter(created_at__date__range=[start_date, end_date])
+            Sale.objects.filter(created_at__range=date_range)
             .values("cashier__full_name", "cashier__username")
             .annotate(total=Sum("total_amount"), count=Count("id"))
             .order_by("-total")
@@ -915,9 +920,9 @@ class ExportReportView(APIView):
         ).count()
 
         payroll_paid_in_period = (
-            PayrollRecord.objects.filter(
-                paid_at__date__range=[start_date, end_date]
-            ).aggregate(Sum("amount_paid"))["amount_paid__sum"]
+            PayrollRecord.objects.filter(paid_at__range=date_range).aggregate(
+                Sum("amount_paid")
+            )["amount_paid__sum"]
             or 0
         )
 
@@ -1156,7 +1161,7 @@ class ExportReportView(APIView):
         )
 
         purchases = (
-            Purchase.objects.filter(purchase_date__date__range=[start_date, end_date])
+            Purchase.objects.filter(purchase_date__range=date_range)
             .select_related("ingredient", "purchaser", "expense", "expense__account")
             .order_by("-purchase_date")
         )
@@ -1263,9 +1268,7 @@ class ExportReportView(APIView):
         )
 
         bank_txns = (
-            BankTransaction.objects.filter(
-                created_at__date__range=[start_date, end_date]
-            )
+            BankTransaction.objects.filter(created_at__range=date_range)
             .select_related("account", "recorded_by")
             .order_by("-created_at")
         )
@@ -1320,7 +1323,7 @@ class ExportReportView(APIView):
         )
 
         expenses = (
-            Expense.objects.filter(created_at__date__range=[start_date, end_date])
+            Expense.objects.filter(created_at__range=date_range)
             .select_related("account", "recorded_by")
             .prefetch_related("purchase")
             .order_by("-created_at")
